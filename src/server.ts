@@ -1,11 +1,13 @@
 import express from "express";
 import cors from "cors";
 import Config from "./config/index.ts";
+import passport from "passport";
+import "./config/passport.config.ts";
 import { ApolloServer } from "@apollo/server";
 import { expressMiddleware } from "@as-integrations/express4";
 import { graphqlSchema } from "./graphql/index.ts";
 import { getUserFromAuthHeader } from "./middlewares/auth.middleware.ts";
-import passport from "./config/passport.config.ts";
+import google from "./routes/auth.routes.ts"
 
 const app = express();
 const port = Config.PORT;
@@ -22,6 +24,9 @@ const corsOptions = {
 app.disable("x-powered-by");
 app.use(express.json());
 app.use(cors(corsOptions));
+app.use(passport.initialize());
+
+app.use("/api", google)
 
 app.use(
   (
