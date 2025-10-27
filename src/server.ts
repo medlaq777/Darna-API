@@ -8,6 +8,7 @@ import { expressMiddleware } from "@as-integrations/express4";
 import { graphqlSchema } from "./graphql/index.ts";
 import { getUserFromAuthHeader } from "./middlewares/auth.middleware.ts";
 import google from "./routes/auth.routes.ts"
+import { ensureBucketExists } from "./utils/mino.ts";
 
 const app = express();
 const port = Config.PORT;
@@ -46,7 +47,6 @@ app.use(
 
 async function startServer() {
   const server = new ApolloServer({ schema: graphqlSchema });
-
   await server.start();
   app.use(
     "/graphql",
