@@ -92,10 +92,20 @@ export class PropertyService {
     });
   }
 
+  async updateProperty(id: string, data: Prisma.PropertyUpdateInput) {
+    return prisma.property.update({
+      where: { id },
+      data,
+      include: { address: true, medias: true },
+    });
+  }
+
   async deleteProperty(id: string) {
     return prisma.property.delete({
       where: { id },
       include: { address: true, medias: true },
     });
   }
+
+  
 }

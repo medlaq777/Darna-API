@@ -52,6 +52,25 @@ enum TransactionType {
     status : PropertyStatus!
   }
 
+  input UpdatePropertyInput {
+    title: String
+    description: String
+    transaction: TransactionType
+    price: Float
+    pricePerDay: Float
+    availableFrom: String
+    availableTo: String
+    address: AddressInput
+    surface: Float
+    rooms: Int
+    bedrooms: Int
+    bathrooms: Int
+    amenities: [String!]
+    rules: String
+    energyRating: String
+    status: PropertyStatus
+  }
+
   type Media {
     id: ID!
     url: String!
@@ -97,5 +116,7 @@ enum TransactionType {
 
   type Mutation {
     createProperty(data: CreatePropertyInput!): Property!
+    updateProperty(id: ID!, data: UpdatePropertyInput!): Property!
+    deleteProperty(id: ID!): Property!
   }
 `;
