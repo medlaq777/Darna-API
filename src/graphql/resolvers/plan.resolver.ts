@@ -1,0 +1,14 @@
+import planService from "../../modules/subscription/plan.service.ts";
+import subscriptionService from "../../modules/subscription/subscription.service.ts";
+
+export const planResolver = {
+  Query: {
+    getPlans: () => planService.getAllPlnas(),
+  },
+  Mutation: {
+    subscripeToPlan: async (_: any, { planId }: any, { user }: any) => {
+      const sub = await subscriptionService.subscriptionToPlan(user.id, planId);
+      return `Subscribed to ${planId} until ${sub.endDate}`;
+    }
+  }
+}
