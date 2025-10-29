@@ -1,7 +1,7 @@
 import prisma from "../../database/prisma.ts";
 
 class PlanService {
-  async getAllPlnas() {
+  async getAllPlans() {
     return prisma.plan.findMany();
   }
   async getPlanById(planId: string) {

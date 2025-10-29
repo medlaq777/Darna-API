@@ -3,7 +3,7 @@ import subscriptionService from "../../modules/subscription/subscription.service
 
 export const planResolver = {
   Query: {
-    getPlans: () => planService.getAllPlnas(),
+    getPlans: () => planService.getAllPlans(),
   },
   Mutation: {
     subscripeToPlan: async (_: any, { planId }: any, { user }: any) => {
