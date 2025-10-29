@@ -8,32 +8,41 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// --- Your Original User Model (KEEP THIS ONE) ---
 model User {
-  id           String     @id @default(auto()) @map("_id") @db.ObjectId
-  email        String
-  password     String?
-  name         String?
-  role         String     @default("user")
-  isVerified   Boolean    @default(false)
-  twoFaEnabled Boolean    @default(false)
-  googleId     String?
-  properties   Property[]
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
+  id            String         @id @default(auto()) @map("_id") @db.ObjectId
+  email         String         @unique // Added @unique based on the duplicate
+  password      String?
+  name          String?
+  role          String         @default("user")
+  isVerified    Boolean?       @default(false) // Added ? based on duplicate difference
+  emailVerified Boolean?       @default(false) // Added ? based on duplicate difference
+  twoFaEnabled  Boolean        @default(false)
+  googleId      String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  otps          Otp[]          // From the duplicate
 
-  @@index([email])
+  // --- Relations ---
+  properties             Property[]     @relation("PropertyOwner") // Renamed from duplicate
+  initiatedConversations Conversation[] @relation("Customer")      // From Chat Model
+  sentMessages           Message[]      @relation("MessageAuthor")   // From Chat Model
+
   @@index([googleId])
 }
 
+// --- Your Original Otp Model (KEEP) ---
 model Otp {
   id        String   @id @default(auto()) @map("_id") @db.ObjectId
-  usersId   String?  @db.ObjectId
+  usersId   String?  @db.ObjectId // Should relate to User? Add relation if needed
+  userId   User?    @relation(fields: [usersId], references: [id])
   code      String
   type      String
   expiresAt DateTime
   used      Boolean  @default(false)
 }
 
+// --- Your Original Media Model (KEEP) ---
 model Media {
   id         String    @id @default(auto()) @map("_id") @db.ObjectId
   url        String
@@ -41,11 +50,13 @@ model Media {
   mimeType   String
   size       Int?
   uploadedAt DateTime  @default(now())
-  ownerId    String    @db.ObjectId
+  ownerId    String?   @db.ObjectId // Changed to optional based on duplicate
   property   Property? @relation("PropertyMedia", fields: [propertyId], references: [id])
   propertyId String?   @db.ObjectId
+
 }
 
+// --- Your Enums (KEEP) ---
 enum TransactionType {
   sale
   rent_daily
@@ -59,10 +70,11 @@ enum PropertyStatus {
   Archived
 }
 
+// --- Your Original Property Model (KEEP THIS ONE) ---
 model Property {
   id            String          @id @default(auto()) @map("_id") @db.ObjectId
   ownerId       String          @db.ObjectId
-  owner         User            @relation(fields: [ownerId], references: [id])
+  owner         User            @relation("PropertyOwner", fields: [ownerId], references: [id])
   title         String
   description   String?
   transaction   TransactionType
@@ -71,7 +83,7 @@ model Property {
   availableFrom DateTime?
   availableTo   DateTime?
   addressId     String?         @unique @db.ObjectId
-  address       Address?        @relation(name: "AddressToProperty", fields: [addressId], references: [id])
+  address       Address?        @relation("AddressToProperty", fields: [addressId], references: [id])
   surface       Float?
   rooms         Int?
   bedrooms      Int?
@@ -81,11 +93,15 @@ model Property {
   energyRating  String?
   status        PropertyStatus  @default(Draft)
   slug          String          @unique
-  medias        Media[]         @relation("PropertyMedia")
   createdAt     DateTime        @default(now())
   updatedAt     DateTime        @updatedAt
+
+  // --- Relations ---
+  medias        Media[]         @relation("PropertyMedia")
+  conversations Conversation[]  @relation("PropertySubject") // From Chat Model
 }
 
+// --- Your Original Address Model (KEEP) ---
 model Address {
   id       String    @id @default(auto()) @map("_id") @db.ObjectId
   street   String?
@@ -94,5 +110,43 @@ model Address {
   country  String?
   lat      Float?
   lng      Float?
-  property Property? @relation(name: "AddressToProperty")
+  property Property? @relation("AddressToProperty") // Relation name was important
 }
+
+// --- NEW Chat Models (KEEP) ---
+model Conversation {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt DateTime @default(now())
+
+  // The Property this chat is ABOUT
+  property   Property @relation("PropertySubject", fields: [propertyId], references: [id])
+  propertyId String   @db.ObjectId
+
+  // The User who STARTED the chat (The "Customer")
+  customer   User     @relation("Customer", fields: [customerId], references: [id])
+  customerId String   @db.ObjectId
+
+  // All messages in this chat
+  messages Message[]
+
+  // A customer can only start ONE chat per property.
+  @@unique([propertyId, customerId])
+}
+
+// A single chat message
+model Message {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  content   String
+
+  // The "Chat Room" this message belongs to
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+  conversationId String       @db.ObjectId
+
+  // The User who WROTE this message (Customer OR Seller)
+  author   User     @relation("MessageAuthor", fields: [authorId], references: [id])
+  authorId String   @db.ObjectId
+  createdAt DateTime @default(now())
+}
+
+
+

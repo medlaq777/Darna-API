@@ -1,9 +1,6 @@
 import {
   PrismaClient,
   Prisma,
-  TransactionType,
-  PropertyStatus,
-  type Property,
 } from "@prisma/client";
 import type z from "zod";
 import type { CreatePropertyInputSchema } from "../utils/validation.ts";

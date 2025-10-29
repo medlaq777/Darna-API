@@ -4,8 +4,10 @@ import { authTypeDefs } from "./schemas/authSchema.ts";
 import { resolvers as authResolvers } from "./resolvers/auth.resolver.ts";
 import { propertyTypeDefs } from "./schemas/property.schema.ts";
 import { propertyResolvers } from "./resolvers/property.resolver.ts";
+import { chatTypeDefs } from "./schemas/chat.schema.ts";
+import { chatResolvers } from "./resolvers/chat.resolver.ts";
 
 export const graphqlSchema = makeExecutableSchema({
-  typeDefs: mergeTypeDefs([propertyTypeDefs, authTypeDefs]),
-  resolvers: [propertyResolvers, authResolvers],
+  typeDefs: [propertyTypeDefs, chatTypeDefs],
+  resolvers: [propertyResolvers, chatResolvers],
 });
