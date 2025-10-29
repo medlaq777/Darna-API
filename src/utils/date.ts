@@ -1,4 +1,5 @@
-export function formatDate(date: Date) {
-  const d = new Date(date);
-  return d.toISOString().split("T")[0];
+export function addDays(date: Date, days: number) {
+  const r = new Date(date);
+  r.setDate(r.getDate() + days);
+  return r;
 }
