@@ -9,18 +9,20 @@ datasource db {
 }
 
 model User {
-  id           String     @id @default(auto()) @map("_id") @db.ObjectId
-  email        String
-  password     String?
-  name         String?
-  role         String     @default("user")
-  isVerified   Boolean    @default(false)
-  twoFaEnabled Boolean    @default(false)
-  googleId     String?
-  properties   Property[]
+  id            String         @id @default(auto()) @map("_id") @db.ObjectId
+  email         String
+  password      String?
+  name          String?
+  role          String         @default("user")
+  isVerified    Boolean        @default(false)
+  twoFaEnabled  Boolean        @default(false)
+  googleId      String?
+  planId        String?        @db.ObjectId
+  properties    Property[]
   subscriptions Subscription[]
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  Plan          Plan?          @relation(fields: [planId], references: [id])
 
   @@index([email])
   @@index([googleId])
@@ -97,20 +99,23 @@ model Address {
   lng      Float?
   property Property? @relation(name: "AddressToProperty")
 }
+
 model Plan {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId
-  name      String
-  price     Float
-  duration  Int
-  createdAt DateTime @default(now())
-  subscriptions Subscription[]
+  id           String         @id @default(auto()) @map("_id") @db.ObjectId
+  name         String
+  price        Float
+  duration     Int
+  createdAt    DateTime       @default(now())
+  users        User[]
+  Subscription Subscription[]
 }
 
 model Subscription {
-  id      String   @id @default(auto()) @map("_id") @db.ObjectId
-  userId  String   @db.ObjectId
-  planId  String   @db.ObjectId
-  endDate DateTime
-  user    User     @relation(fields: [userId], references: [id])
-  plan    Plan     @relation(fields: [planId], references: [id])
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  planId    String   @db.ObjectId
+  startDate DateTime @default(now())
+  endDate   DateTime
+  user      User     @relation(fields: [userId], references: [id])
+  plan      Plan     @relation(fields: [planId], references: [id])
 }
