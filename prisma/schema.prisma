@@ -18,6 +18,7 @@ model User {
   twoFaEnabled Boolean    @default(false)
   googleId     String?
   properties   Property[]
+  subscriptions Subscription[]
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
 
@@ -95,4 +96,21 @@ model Address {
   lat      Float?
   lng      Float?
   property Property? @relation(name: "AddressToProperty")
+}
+model Plan {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  price     Float
+  duration  Int
+  createdAt DateTime @default(now())
+  subscriptions Subscription[]
+}
+
+model Subscription {
+  id      String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId  String   @db.ObjectId
+  planId  String   @db.ObjectId
+  endDate DateTime
+  user    User     @relation(fields: [userId], references: [id])
+  plan    Plan     @relation(fields: [planId], references: [id])
 }
