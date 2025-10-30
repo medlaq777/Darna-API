@@ -8,6 +8,7 @@ import { expressMiddleware } from "@as-integrations/express4";
 import { graphqlSchema } from "./graphql/index.ts";
 import { getUserFromAuthHeader } from "./middlewares/auth.middleware.ts";
 import google from "./routes/auth.routes.ts"
+import "./jobs/planExpiration.job.ts";
 
 const app = express();
 const port = Config.PORT;
